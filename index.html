@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Just Me and You 💖</title>
+  <!-- Aesthetic fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* GLOBAL */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #fff0f5;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      color: #333;
+    }
+
+    /* Header */
+    .header {
+      position: relative;
+      text-align: center;
+      color: white;
+    }
+    .cover-photo {
+      width: 100%;
+      height: 300px;
+      object-fit: cover;
+      border-bottom: 5px solid pink;
+    }
+    .header h1 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3rem;
+      font-weight: bold;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+      font-family: 'Dancing Script', cursive;
+      margin: 0;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      background: pink;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+    .tabs button {
+      background: white;
+      border: 2px solid hotpink;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+      font-family: inherit;
+    }
+    .tabs button:hover {
+      background: hotpink;
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+      padding: 20px;
+      min-height: 300px;
+      text-align: center;
+    }
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.8s;
+    }
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+
+    /* Floating Hearts */
+    .hearts-container {
+      pointer-events: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+    .hearts-container.active { opacity: 1; }
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      font-size: 20px;
+      animation: floatUp 8s linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0.7; }
+      100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+    }
+
+    /* Timeline */
+    .timeline { list-style: none; padding: 0; max-width: 500px; margin: auto; text-align: left; }
+    .timeline li {
+      background: #ffe6f0;
+      margin: 10px 0;
+      padding: 10px;
+      border-left: 5px solid hotpink;
+      border-radius: 5px;
+      opacity: 0;
+      transform: translateX(-20px);
+      animation: slideIn 0.8s forwards;
+    }
+    .timeline li::before { content: "💕 "; }
+    @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+
+    /* Gallery */
+    .gallery-section h2 { margin-top: 20px; color: hotpink; text-align: center; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .gallery img {
+      width: 100%;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .gallery img:hover { transform: scale(1.05); }
+    .lightbox {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index:1000;
+    }
+    .lightbox img { max-width: 90%; max-height: 90%; border: 5px solid white; border-radius: 10px; }
+
+    /* Videos */
+    .videos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 15px;
+    }
+    .videos video {
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    /* Music player */
+    .music-player { text-align: center; position: relative; }
+    .vinyl {
+      width: 200px; height: 200px; margin: 20px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at center,
+                  #ffe6f0 0%,
+                  #ffb6c1 40%,
+                  #ff99cc 70%,
+                  #ff66a3 100%);
+      border: 8px solid #d63384;
+      box-shadow: 0 0 15px rgba(255, 182, 193, 0.6);
+      animation: spin 5s linear infinite;
+      animation-play-state: paused;
+      cursor: pointer;
+      position: relative;
+    }
+    .vinyl.playing { animation-play-state: running; }
+    .vinyl::after {
+      content: "";
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px; height: 60px;
+      background: white;
+      border-radius: 50%;
+      border: 3px solid #ff99cc;
+    }
+    @keyframes spin { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+    .music-caption { margin-top: 10px; font-style: italic; color: hotpink; }
+
+    /* Controls */
+    .music-controls { margin-top: 12px; }
+    .music-controls button {
+      background: hotpink; color: white; border: none; border-radius: 12px;
+      padding: 8px 12px; margin: 0 6px; cursor: pointer; font-weight: bold;
+    }
+    .music-controls button:active { transform: translateY(1px); }
+
+    #progressContainer {
+      width: 80%; height: 12px; background: #ffd6e8; border-radius: 20px; margin: 14px auto;
+      cursor: pointer; position: relative;
+    }
+    .progress {
+      height: 100%; background: hotpink; width: 0%; border-radius: 20px; position: relative;
+    }
+    .progress::after {
+      content: "❤"; position: absolute; right: -12px; top: -16px; font-size: 18px; color: hotpink;
+    }
+    .timer { font-size: 0.95rem; margin-top: 6px; color: #d63384; }
+
+    /* Floating notes */
+    .note {
+      position: absolute; bottom: 60px; font-size: 24px; animation: floatNotes 4s linear forwards;
+      opacity: 0.9; pointer-events: none;
+    }
+    @keyframes floatNotes {
+      0% { transform: translateY(0) scale(1); opacity: 0.9; }
+      100% { transform: translateY(-220px) scale(1.6); opacity: 0; }
+    }
+
+    /* Playlist UI */
+    .playlist { margin-top: 18px; text-align: center; }
+    .playlist ul { list-style: none; padding: 0; margin: 0 auto; max-width: 320px; }
+    .playlist li {
+      background: #ffe6f0; margin: 6px 0; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+      transition: background 0.2s; text-align: left;
+    }
+    .playlist li:hover { background: #ffb6c1; }
+    .playlist li.active { background: hotpink; color: white; font-weight: bold; }
+
+    /* Letters */
+    .letters-list { text-align: center; }
+    .letters-list button {
+      margin: 5px; padding: 10px 15px; border: 2px solid hotpink; border-radius: 10px; background: white; cursor: pointer;
+    }
+    .letter-content {
+      display: none;
+      background: linear-gradient(135deg, #fff0f5, #ffe6f0); /* soft pink gradient */
+      border: 2px solid pink;
+      border-radius: 15px;
+      padding: 20px 25px;
+      margin-top: 15px;
+      position: relative;
+      animation: fadeIn 0.8s;
+      font-family: 'Poppins', sans-serif;
+      line-height: 1.6;
+      box-shadow: 0 4px 12px rgba(255, 182, 193, 0.4);
+      color: #333;
+      text-align: left;
+    }
+    .letter-content p { margin: 10px 0; }
+
+    .close-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      cursor: pointer;
+      background: hotpink;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-weight: bold;
+    }
+
+    /* Forever */
+    .forever { text-align: center; margin-top: 30px; }
+    .forever button {
+      padding: 15px 25px; margin: 10px; border: none; border-radius: 25px; font-size: 1.2rem; cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .yes-btn { background: hotpink; color: white; }
+    .no-btn { background: lightgray; }
+
+    .modal {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 2000;
+    }
+    .modal-content {
+      background: #fff0f5; padding: 30px; border: 3px solid hotpink; border-radius: 20px;
+      font-size: 1.5rem; font-weight: bold; color: hotpink; text-align: center; animation: bounce 0.6s;
+    }
+    @keyframes bounce { 0%,100% { transform: scale(1);} 50% { transform: scale(1.1);} }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .vinyl { width: 140px; height: 140px; }
+      .header h1 { font-size: 2rem; }
+      #progressContainer { width: 92%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Hearts -->
+  <div class="hearts-container" id="hearts"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <img src="images/cover.jpg" alt="Cover Photo" class="cover-photo">
+    <h1>💖 Our Love Story 💖</h1>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button onclick="openTab('home')">🏠 Home</button>
+    <button onclick="openTab('story')">🕒 Our Story</button>
+    <button onclick="openTab('gallery')">🖼️ Gallery</button>
+    <button onclick="openTab('music')">🎵 Music</button>
+    <button onclick="openTab('letters')">💌 Letters</button>
+    <button onclick="openTab('forever')">💕 Forever</button>
+  </div>
+
+  <!-- Home -->
+  <div id="home" class="tab-content active">
+    <h2>Welcome to Our Love Website 💕</h2>
+    <p>This is our special place to keep memories, letters, and love forever.</p>
+  </div>
+
+  <!-- Story -->
+  <div id="story" class="tab-content">
+    <h2>🕒 Our Story</h2>
+    <ul class="timeline">
+      <li>[Novemeber 4, 2025] The night our story began 💫</li>
+      <li>[November 5, 2026] Our First Dinner 🌸</li>
+      <li>[January 8, 2026] Our First Movie Date & Photo Booth 📷</li>
+      <li>[February 27, 2025] The Day We Became Official 💕</li>
+      <li>And many more memories… 💖</li>
+    </ul>
+  </div>
+
+  <!-- Gallery -->
+  <div id="gallery" class="tab-content">
+    <div class="gallery-section">
+      <h2>📸 Our Photos</h2>
+      <div class="gallery">
+        <img src="images/photo1.jpg" alt="Memory 1">
+        <img src="images/photo2.jpg" alt="Memory 2">
+        <img src="images/photo3.jpg" alt="Memory 3">
+        <img src="images/photo4.jpg" alt="Memory 4">
+        <img src="images/photo5.jpg" alt="Memory 5">
+        <img src="images/photo6.jpg" alt="Memory 6">
+        <img src="images/photo7.jpg" alt="Memory 7">
+        <img src="images/photo8.jpg" alt="Memory 8">
+        <img src="images/photo9.jpg" alt="Memory 9">
+        <img src="images/photo10.jpg" alt="Memory 10">
+      </div>
+
+      <h2>🎥 Our Videos</h2>
+      <div class="videos">
+        <video width="320" height="240" controls>
+          <source src="videos/video1.MOV" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <video width="320" height="240" controls>
+          <source src="videos/video2.MOV" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <video width="320" height="240" controls>
+          <source src="videos/video3.MOV" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+    </div>
+  </div>
+
+  <!-- Music -->
+  <div id="music" class="tab-content">
+    <h2>🎵 Our Songs</h2>
+    <div class="music-player">
+      <div class="vinyl" id="vinyl" title="Click to play/pause"></div>
+      <audio id="song"></audio>
+
+      <div class="music-controls">
+        <button id="prev">⏮️</button>
+        <button id="playPause">▶️</button>
+        <button id="next">⏭️</button>
+        <button id="repeat">🔁</button>
+      </div>
+
+      <div id="progressContainer">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="timer"><span id="currentTime">0:00</span> / <span id="duration">0:00</span></div>
+
+      <div class="playlist">
+        <h3>Playlist</h3>
+        <ul id="playlist"></ul>
+      </div>
+
+      <p class="music-caption">“Every song reminds me of us 💕”</p>
+    </div>
+  </div>
+
+  <!-- Letters -->
+  <div id="letters" class="tab-content">
+    <h2>💌 Love Letters</h2>
+    <div class="letters-list">
+      <button onclick="openLetter('letter1')"> The Beginning of Us</button>
+      <button onclick="openLetter('letter2')">Everything I Love About You</button>
+      <button onclick="openLetter('letter3')">To Our Forever</button>
+    </div>
+
+    <div id="letter1" class="letter-content">
+      <button class="close-btn" onclick="closeLetter('letter1')">X</button>
+      <p>Remember the day we closed at the store together? Where after nun inaya mo ako mag eat sa labas even though it was pretty late. Who would've thought that a simple conversation would bring us this close? Hehehe. Looking back, it's funny how the smallest moments became some of the biggest blessings in my life.</p>
+      <p>I'm truly grateful that our paths crossed because meeting you is one of the best things that has ever happened to me. If I had the chance to do it all over again, I would choose every moment with you without hesitation.</p>
+    </div>
+
+    <div id="letter2" class="letter-content">
+      <button class="close-btn" onclick="closeLetter('letter2')">X</button>
+      <p>Thank you for always being there for us, no matter what. I'm really grateful that I met you. I may not say this often, but I love your smile and the way you make ordinary days feel so special every time I'm with you.</p>
+      <p>I may not be the perfect boyfriend, but I hope you always know that I've loved you with all my heart from the very beginning. Thank you for loving me, believing in me, and choosing me every single day. You truly are my favorite person.</p>
+    </div>
+
+    <div id="letter3" class="letter-content">
+      <button class="close-btn" onclick="closeLetter('letter3')">X</button>
+      <p>I know we still have so many chapters ahead of us, and that thought makes me so excited. I can't wait for the day when we're both successful so I can finally call you my future archi. Remember the promise that we made that you’re gonna design our house? hehehe.</p>
+      <p>I know no relationship is perfect, but I promise to keep choosing you, to grow with you, and to stand by your side through every season of my life. No matter where life takes us, I hope we continue making memories, chasing our dreams together, and building the future we've always talked about.</p>
+    </div>
+  </div>
+
+  <!-- Forever -->
+  <div id="forever" class="tab-content">
+    <h2>Will you always be my home?</h2>
+    <div class="forever">
+      <button class="yes-btn" onclick="showForeverMessage()">Yes 💕</button>
+      <button class="no-btn" id="noBtn" onmouseover="moveNo()">No 😢</button>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+    <img id="lightbox-img" src="">
+  </div>
+
+  <!-- Forever Modal -->
+  <div class="modal" id="foreverModal">
+    <div class="modal-content">Yay! Forever starts now 💕</div>
+  </div>
+
+  <script>
+    /* Tabs */
+    function openTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(tabName).classList.add('active');
+
+      const hearts = document.getElementById('hearts');
+      if (tabName === 'home' || tabName === 'story') hearts.classList.add('active');
+      else hearts.classList.remove('active');
+    }
+
+    /* Floating hearts */
+    const heartsContainer = document.getElementById('hearts');
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = '❤';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+      heart.style.animationDuration = (Math.random() * 5 + 4) + 's';
+      heartsContainer.appendChild(heart);
+      setTimeout(() => heart.remove(), 8000);
+    }
+    setInterval(createHeart, 700);
+
+    /* Lightbox */
+    document.querySelectorAll('.gallery img').forEach(img => {
+      img.addEventListener('click', () => {
+        document.getElementById('lightbox-img').src = img.src;
+        document.getElementById('lightbox').style.display = 'flex';
+      });
+    });
+
+    /* Letters */
+    function openLetter(id) { document.getElementById(id).style.display='block'; }
+    function closeLetter(id) { document.getElementById(id).style.display='none'; }
+
+    /* Forever */
+    function moveNo() {
+      const noBtn = document.getElementById('noBtn');
+      noBtn.style.position = 'absolute';
+      noBtn.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+      noBtn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+    }
+    function showForeverMessage() { document.getElementById('foreverModal').style.display = 'flex'; }
+    document.getElementById('foreverModal').addEventListener('click', function() {
+      this.style.display='none';
+    });
+
+    /* Music player */
+    const song = document.getElementById("song");
+    const vinyl = document.getElementById("vinyl");
+    const playPauseBtn = document.getElementById("playPause");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const repeatBtn = document.getElementById("repeat");
+    const progressContainer = document.getElementById("progressContainer");
+    const progress = document.getElementById("progress");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const playlistEl = document.getElementById("playlist");
+
+    const tracks = [
+      { title: "Hello by Clairo", src: "music/song1.mp3" },
+      { title: "Best Part by Daniel Ceasar", src: "music/song2.mp3" },
+      { title: "Blessed by Daniel Ceasar", src: "music/song3.mp3" },
+      { title: "Risk it all by Bruno Mars", src: "music/song4.mp3" }
+    ];
+    let trackIndex = 0;
+    let isPlaying = false;
+    let isRepeat = false;
+
+    tracks.forEach((track, i) => {
+      const li = document.createElement("li");
+      li.textContent = track.title;
+      li.addEventListener("click", () => { trackIndex = i; loadTrack(trackIndex); playSong(); });
+      playlistEl.appendChild(li);
+    });
+
+    function loadTrack(index) {
+      song.src = tracks[index].src;
+      document.querySelectorAll("#playlist li").forEach((li,i) => li.classList.toggle("active", i===index));
+    }
+
+    function playSong() { song.play(); isPlaying = true; vinyl.classList.add("playing"); playPauseBtn.textContent="⏸️"; }
+    function pauseSong() { song.pause(); isPlaying = false; vinyl.classList.remove("playing"); playPauseBtn.textContent="▶️"; }
+
+    playPauseBtn.addEventListener("click", () => isPlaying ? pauseSong() : playSong());
+    vinyl.addEventListener("click", () => isPlaying ? pauseSong() : playSong());
+    prevBtn.addEventListener("click", () => { trackIndex=(trackIndex-1+tracks.length)%tracks.length; loadTrack(trackIndex); playSong(); });
+    nextBtn.addEventListener("click", () => { trackIndex=(trackIndex+1)%tracks.length; loadTrack(trackIndex); playSong(); });
+    repeatBtn.addEventListener("click", () => { isRepeat=!isRepeat; repeatBtn.style.background=isRepeat?"#d63384":"hotpink"; });
+
+    song.addEventListener("timeupdate", () => {
+      const progressPercent=(song.currentTime/song.duration)*100;
+      progress.style.width=progressPercent+"%";
+      let curMin=Math.floor(song.currentTime/60), curSec=Math.floor(song.currentTime%60);
+      let durMin=Math.floor(song.duration/60), durSec=Math.floor(song.duration%60);
+      if(curSec<10) curSec="0"+curSec; if(durSec<10) durSec="0"+durSec;
+      currentTimeEl.textContent=curMin+":"+curSec;
+      if(!isNaN(song.duration)) durationEl.textContent=durMin+":"+durSec;
+    });
+    progressContainer.addEventListener("click", e => {
+      const width=progressContainer.clientWidth;
+      const clickX=e.offsetX;
+      song.currentTime=(clickX/width)*song.duration;
+    });
+    song.addEventListener("ended", () => {
+      if(isRepeat) playSong();
+      else { trackIndex=(trackIndex+1)%tracks.length; loadTrack(trackIndex); playSong(); }
+    });
+
+    loadTrack(trackIndex);
+
+    /* Floating notes */
+    function createNote() {
+      if(!isPlaying) return;
+      const notes=["🎵","🎶","💖"];
+      const note=document.createElement("div");
+      note.classList.add("note");
+      note.textContent=notes[Math.floor(Math.random()*notes.length)];
+      note.style.left=(vinyl.offsetLeft+vinyl.offsetWidth/2)+"px";
+      note.style.color="hotpink";
+      document.body.appendChild(note);
+      setTimeout(()=>note.remove(),4000);
+    }
+    setInterval(createNote,1000);
+  </script>
+</body>
+</html>
